@@ -1,79 +1,59 @@
 # Army Launcher — handoff
 
-Updated: 2026-11-06 (Asia/Bangkok)
+Cập nhật: 2026-12-09
 
-## Project location and state
+## Dự án
 
-- Android Studio project: `outputs/ArmyDockLauncher3` in the workspace.
-- Package/application ID: `com.xin.armydock`.
-- Java entry point: `app/src/main/java/com/xin/armydock/MainActivity.java`.
-- Current Git branch: `master`, tracking `github/master`; at handoff time the working tree was clean. Recent code/assets have already been committed and pushed.
-- Current app config: `minSdk 26` (Android 8.0+), `targetSdk 35`, `compileSdk 35`, Android Gradle Plugin 8.7.3, Gradle wrapper 9.6.0, versionCode 47 / versionName 1.46.
+- Thư mục Android Studio: `outputs/ArmyDockLauncher3`.
+- Tên project: `ArmyDockLauncher`.
+- Application ID / namespace: `com.xin.armydock`.
+- Mã nguồn chính: `app/src/main/java/com/xin/armydock/MainActivity.java`.
+- Cấu hình: minSdk 26 (Android 8), target/compileSdk 35, AGP 8.7.3, Gradle wrapper 9.6.0, versionCode 47, versionName 1.46.
+- Đây là project Army Launcher riêng; không phải repository CleanYourTV.
+- Chưa xác nhận bản release mới nhất build thành công hoặc đã được push.
 
-## Product summary
+## Tính năng và thao tác hiện tại
 
-Army Launcher is a landscape Android TV home launcher controlled by a remote. It has an olive/army green theme, an app dock, a full-screen app drawer, weather/calendar widgets, and launcher display settings.
+- Launcher Android TV nằm ngang, điều khiển bằng remote, giao diện xanh quân đội.
+- Thanh trên cùng theo thứ tự: Wi‑Fi, Nguồn vào, Ứng dụng, Cài đặt launcher, Cài đặt TV. Cài đặt TV ở ngoài cùng bên phải; nhấn ngắn mở Cài đặt Android. Nhấn giữ nút này hiện không có thao tác.
+- Nút Cài đặt launcher dùng icon thanh trượt và bánh răng; nhấn để mở cài đặt Army Launcher.
+- Khi vào launcher, focus được đưa về app đầu tiên trong dock.
+- Dock hiển thị tối đa 5 app, danh sách dài có thể cuộn theo chiều ngang; điều hướng trái/phải dừng ở hai đầu.
+- Nhấn giữ **Lên** trên app trong dock để vào chế độ di chuyển; dùng **Trái/Phải** để đổi vị trí, nhấn **Xuống** một lần để hoàn tất. Không cần nhấn OK.
+- Nhấn giữ **Xuống** trên app mở tùy chọn ẩn app hoặc thêm ứng dụng khác. Sau khi chọn xong, dock trở lại điều khiển bình thường; không cần nhấn Lên.
+- App mới cài được cập nhật vào danh sách ứng dụng và danh sách chọn thêm vào dock, nhưng không tự động được thêm vào dock tùy chỉnh.
+- Nhấn giữ app trong menu Ứng dụng có lựa chọn thêm vào dock và gỡ cài đặt. Gỡ cài đặt gọi màn xác nhận của Android; app không dùng lệnh ADB uninstall.
+- Cài đặt hiển thị có công tắc Vị trí/Thời tiết, Ngày lễ, RAM/ROM, màu chữ và viền số giờ, kích thước cụm ngày giờ, độ trong suốt cụm ngày giờ và các cài đặt hình nền từ URL.
+- Cài đặt Dock & Apps có độ trong suốt dock, độ phóng và độ nhấc app khi focus, độ trong suốt menu ứng dụng.
+- Vị trí thời tiết mặc định là Phường Phan Thiết; vị trí đã chọn được lưu. Thời tiết dùng Open-Meteo, cập nhật định kỳ 3 giờ và làm mới khi launcher khởi động. RAM/ROM cập nhật mỗi 30 giây. CPU không hiển thị.
+- Hình nền mặc định nằm trong `app/src/main/res/drawable-nodpi/vietnampt.webp`; hình nền URL tải xuống được lưu trong vùng dữ liệu riêng của ứng dụng.
+- Đồng hồ hiển thị ngày dương/âm, ngày lễ; viền mặc định đỏ, chữ giờ mặc định vàng, năm âm lịch in đậm. Kích thước cụm ngày giờ mặc định 100%, điều chỉnh từ góc trên bên trái.
+- HDMI/Nguồn vào chỉ hiện icon; người dùng chọn cổng trong menu nguồn vào.
+- Có nút `\.setupwraith` trong bảng Thông tin launcher. Nút chạy lệnh dò package để xác định có package setupwraith và đưa người dùng tới cài đặt ứng dụng Android nếu tìm thấy; không tự ý tắt package.
 
-Current key behavior in `MainActivity.java`:
+## Trạng thái thay đổi trong workspace
 
-- Lists TV/Leanback apps and regular launcher APKs. Package install/remove/change events reload the drawer and app picker. The dock uses a saved package snapshot so newly installed apps do not silently join it; users add apps through the dock editor.
-- Dock shows up to five tiles at once, scrolls across longer lists, and stops at the first/last app when navigating left/right. On startup, `onWindowFocusChanged` retries focus on the first dock tile so focus should not initially land on Wi-Fi.
-- Long-pressing an app in the full-screen drawer opens “Thêm vào dock” and “Gỡ cài đặt”; uninstall launches Android’s package uninstall confirmation directly.
-- The top controls are Wi-Fi, input, apps, settings. Settings opens Android settings on click and Army Launcher settings on long press.
-- Clock uses Asia/Bangkok time, solar/lunar date, and holidays. Current clock has a red outline, size 5% larger than the prior 69sp setting, and bold lunar-year line. Clock card scale is configurable 70–130%, default 100%, scaling from top-left.
-- A missing saved location is initialized to Phường Phan Thiết from the bundled `vietnam_locations.json`, so the location appears immediately and weather fetch begins. Existing saved user location is preserved. Weather uses Open-Meteo; `WEATHER_REFRESH_INTERVAL_MS` is currently 3 hours and RAM/ROM display refreshes every 30 seconds.
-- Default wallpaper asset is `app/src/main/res/drawable-nodpi/vietnampt.webp`; it was replaced with the user-provided `vietnam.webp`. A downloaded HTTPS wallpaper is kept in app-private storage and remains active until reset.
-- Current location-selection dialog has compact side-by-side OK/Đóng buttons with transparent idle state and pale green fill + gold outline on focus.
+- Các chỉnh sửa gần đây chưa được xác nhận đã commit/push.
+- `MainActivity.java` có thay đổi cho thao tác remote của dock.
+- `HANDOFF.md` vừa được viết lại để phản ánh trạng thái hiện tại.
+- `app/src/main/res/drawable/ic_launcher_settings.xml` là icon Cài đặt launcher mới.
+- Git cũng báo `.idea/caches/deviceStreaming.xml` đang thay đổi; kiểm tra nội dung trước khi commit vì đây là file trạng thái Android Studio.
+- Nút Shutdown/Reboot từng được thử thêm nhưng đã gỡ. Không còn menu nguồn giữ, drawable hay lệnh root liên quan; TV không root không thể chạy lệnh ADB từ ứng dụng launcher thông thường.
 
-## Recent completed changes
+## Build và vấn đề còn mở
 
-- Added the clock size slider and persisted `clock_scale`; reset defaults sets it to 100%.
-- Replaced bundled default wallpaper image.
-- Clock outline changed to red, clock text raised by 5%, lunar year bolded.
-- Initialized default weather location from bundled location data.
-- Moved startup focus handling to `onWindowFocusChanged` after finding that an early focus request still left Wi-Fi focused.
-- Compact OK/Đóng buttons in the location selector.
+- Người dùng từng gửi log release: `:app:compileReleaseJavaWithJavac` chạy qua, nhưng `:app:lintVitalAnalyzeRelease` thất bại với thông tin `25.0.3`; Gradle cũng báo lỗi dừng LintClassLoaderBuildService. Chưa có stacktrace đầy đủ để xác định nguyên nhân, và chưa xác nhận build release thành công.
+- README hiện có một số mô tả cũ, gồm chu kỳ cập nhật thời tiết và hành vi nút cài đặt; HANDOFF này phản ánh trạng thái gần nhất của mã hơn.
+- Chưa chạy build hoặc test cho các chỉnh sửa remote mới nhất.
 
-## Current open issue: Release build fails in lint
+## Lệnh build
 
-User provided an `:app:assembleRelease` log. `:app:compileReleaseJavaWithJavac` completes with warnings, but `:app:lintVitalAnalyzeRelease` fails inside Android Lint with the opaque message `25.0.3`; Gradle then also reports failure stopping `LintClassLoaderBuildService`. Other release tasks, including dexing and `:app:packageRelease`, appear to run, but overall build status is **failed**. No successful release APK is confirmed.
-
-The excerpt lacks the cause/stacktrace beneath the Lint work action. Do not assume the message is the Android Build Tools version without evidence. Re-run with `--stacktrace` (or inspect `build/reports/problems/problems-report.html` and Gradle `--info`) to find the first underlying exception. The user’s pasted build log reports Java compiler version 25; the Codex workspace shell reported JDK 17, so these may be different build environments. Local Android SDK build-tools folders observed were `34.0.0` and `36.0.0`.
-
-## Follow-up checks
-
-1. Inspect stacktrace for `lintVitalAnalyzeRelease` before changing Gradle or lint configuration.
-2. After any change, ask/run the user’s desired release build and verify `:app:assembleRelease` succeeds.
-3. If startup focus still lands on Wi-Fi on a particular TV, check whether a dialog/window or focus restoration path overrides `onWindowFocusChanged`; reproduce on that device.
-4. Update `README.md`: it contains stale claims (e.g. 10-second stats refresh, 30-minute weather refresh, a prior wallpaper description and older clock/dock details). `HANDOFF.md` is intended as the current state guide.
-
-## Useful build commands
-
-From the project root:
+Chạy từ thư mục project `outputs/ArmyDockLauncher3`:
 
 ```powershell
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat :app:assembleRelease --stacktrace
 ```
 
-Android Studio may use a different JDK/SDK from the shell; compare Gradle JDK setting, `JAVA_HOME`, SDK path, and installed Build Tools when reproducing the lint error.
-
-## Conversation update — 2026-12-01
-
-### Package identity and app uninstall
-
-- Verified `app/build.gradle`: `applicationId` and `namespace` are both `com.xin.armydock`. Installing the APK does not rename this ID. Changing `applicationId` in this same project is possible, but Android would treat it as a separate app; updates to the existing install need the same ID and signing key.
-- In the app drawer, long-pressing an app shows “Thêm vào dock” and “Gỡ cài đặt”. The uninstall callback passes the selected `AppItem.pkg` into `requestAndroidUninstall()`.
-- `requestAndroidUninstall()` currently starts `Intent.ACTION_UNINSTALL_PACKAGE` with `package:<pkg>` and falls back to `Intent.ACTION_DELETE`. Android’s own package installer handles the confirmation and uninstall. This is a real uninstall request, not merely hiding the app from Army Dock.
-- For protected/preinstalled system apps, Android or the TV manufacturer may refuse full removal or offer only uninstalling updates/disabling the app.
-- The launcher does **not** currently run `adb shell pm uninstall`. That command requires shell/ADB privileges; a normal launcher process cannot invoke it directly. If considering ADB uninstall later, first design an explicit authorized ADB connection and safeguards; keep Android’s system uninstall flow as the current behavior.
-
-### Cache-cleaning discussion
-
-- No cache-cleaning feature was requested or implemented; user said to leave it alone.
-- Android’s `CLEAR_APP_CACHE` permission is signature/privileged, so ordinary sideloaded apps cannot silently clear every other app’s cache. Options discussed were a user-confirmed system storage flow, or a previously authorized ADB shell command. Accessibility-driven Settings automation is UI-dependent and can break across TV vendors.
-
-### Repository inspection caveat
-
-- Git commands could not be used during this handoff because Git rejected the checkout with “dubious ownership” (checkout owner is `THANHTHOTQC/sky86`, current process is `THANHTHOTQC/CodexSandboxOffline`). No global `safe.directory` setting was changed. Check `git status` after opening under the normal user or after explicitly resolving that ownership policy.
+Nếu release tiếp tục lỗi lint, lấy stacktrace/log đầy đủ từ `:app:lintVitalAnalyzeRelease` trước khi đổi cấu hình Gradle. Android Studio có thể dùng JDK/SDK khác terminal; đối chiếu Gradle JDK, JAVA_HOME, SDK path và Build Tools.
 
